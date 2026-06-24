@@ -1,0 +1,39 @@
+services:
+  backend:
+    build:
+      context: ./backend
+    container_name: pneumonia-backend
+    ports:
+      - "8000:8000"
+    volumes:
+      # Optional: drop a trained checkpoint here named resnet50_se_best.pt
+      # to disable demo mode and serve real predictions.
+      - ./model-weights:/app/weights:ro
+      # Cache ImageNet backbone weights across container restarts.
+      - torch-cache:/app/.cache/torch
+    environment:
+      - MODEL_WEIGHTS_PATH=/app/weights/resnet50_se_best.pt
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/health')"]
+      interval: 30s
+      timeout: 10s
+      start_period: 40s
+      retries: 3
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        # Browser-facing backend URL. Override if deploying behind a domain.
+        VITE_API_BASE_URL: http://localhost:8000
+    container_name: pneumonia-frontend
+    ports:
+      - "5173:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  torch-cache:
