@@ -69,6 +69,15 @@ multi-label design remains the dissertation's intended approach.
 
 ## Training the model
 
+You can use the provided setup script to automatically train the model if weights are missing:
+
+```bash
+chmod +x run_setup.sh
+./run_setup.sh
+```
+
+Alternatively, to run training manually:
+
 ```bash
 cd backend
 pip install -r requirements.txt

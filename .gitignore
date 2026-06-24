@@ -1,0 +1,23 @@
+# Dataset
+images/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+ENV/
+
+# IDEs
+.idea/
+.vscode/
+
+# Build/Dist
+backend/training_output/
+node_modules/
+dist/
+
+# Model weights
+model-weights/*.pt
+!model-weights/.gitkeep
