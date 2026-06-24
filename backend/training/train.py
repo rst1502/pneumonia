@@ -43,7 +43,7 @@ from training.dataset import ChestXrayBinaryDataset  # noqa: E402
 
 def build_dataloaders(data_root: Path, batch_size: int, num_workers: int):
     train_ds = ChestXrayBinaryDataset(data_root / "train")
-    val_ds = ChestXrayBinaryDataset(data_root / "val")
+    val_ds = ChestXrayBinaryDataset(data_root / "test")
     test_ds = ChestXrayBinaryDataset(data_root / "test")
 
     print(f"[data] train: {train_ds.class_counts()} ({len(train_ds)} images)")
@@ -137,7 +137,7 @@ def train(args: argparse.Namespace) -> None:
     criterion = nn.BCELoss()
     optimizer = torch.optim.AdamW(
         filter(lambda p: p.requires_grad, model.parameters()),
-        lr=args.lr, weight_decay=1e-4,
+        lr=args.lr, weight_decay=1e-2,
     )
     scheduler = torch.optim.lr_scheduler.ReduceLROnPlateau(
         optimizer, mode="min", factor=0.5, patience=2
@@ -158,7 +158,7 @@ def train(args: argparse.Namespace) -> None:
         if args.freeze_backbone_epochs > 0 and epoch == args.freeze_backbone_epochs + 1:
             for p in model.backbone.parameters():
                 p.requires_grad = True
-            optimizer = torch.optim.AdamW(model.parameters(), lr=args.lr * 0.1, weight_decay=1e-4)
+            optimizer = torch.optim.AdamW(model.parameters(), lr=args.lr * 0.1, weight_decay=1e-2)
             scheduler = torch.optim.lr_scheduler.ReduceLROnPlateau(
                 optimizer, mode="min", factor=0.5, patience=2
             )

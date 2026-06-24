@@ -19,11 +19,12 @@ else
     # Run training
     # Note: Using small epochs/batch size as a default placeholder;
     # user can modify this script for full training.
-    PYTHONPATH=. python -m training.train \
+    PYTHONPATH=. python3 -m training.train \
         --data-root ../$DATA_ROOT \
         --output-dir ./training_output \
-        --epochs 10 \
-        --batch-size 16 \
+        --epochs 5 \
+        --freeze-backbone-epochs 2 \
+        --batch-size 32 \
         --num-workers 0
 
     # Check if training succeeded and copy the model

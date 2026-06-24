@@ -50,7 +50,10 @@ GAUSS_KSIZE = (3, 3)
 GAUSS_SIGMA = 0.5
 
 DROPOUT = 0.4
-MODEL_WEIGHTS_PATH = os.environ.get("MODEL_WEIGHTS_PATH", "/app/weights/resnet50_se_best.pt")
+DEFAULT_WEIGHTS_PATH = "/app/weights/resnet50_se_best.pt"
+LOCAL_WEIGHTS_PATH = os.path.join(os.path.dirname(__file__), "..", "..", "model-weights", "resnet50_se_best.pt")
+
+MODEL_WEIGHTS_PATH = os.environ.get("MODEL_WEIGHTS_PATH", DEFAULT_WEIGHTS_PATH)
 
 
 class SEBlock(nn.Module):
@@ -132,22 +135,27 @@ def build_model(device: str) -> Tuple[nn.Module, bool]:
     model = ResNet50SEModel()
     is_demo = True
 
-    if os.path.isfile(MODEL_WEIGHTS_PATH):
+    # Try configured path first, then fallback to local project path if not found
+    target_path = MODEL_WEIGHTS_PATH
+    if not os.path.isfile(target_path) and os.path.isfile(LOCAL_WEIGHTS_PATH):
+        target_path = LOCAL_WEIGHTS_PATH
+
+    if os.path.isfile(target_path):
         try:
-            state_dict = torch.load(MODEL_WEIGHTS_PATH, map_location=device)
+            state_dict = torch.load(target_path, map_location=device)
             model.load_state_dict(state_dict)
             is_demo = False
-            log.info("Loaded trained checkpoint from %s", MODEL_WEIGHTS_PATH)
+            log.info("Loaded trained checkpoint from %s", target_path)
         except Exception as exc:  # noqa: BLE001
             log.warning(
                 "Found checkpoint at %s but failed to load it (%s). "
-                "Falling back to demo mode.", MODEL_WEIGHTS_PATH, exc,
+                "Falling back to demo mode.", target_path, exc,
             )
     else:
         log.warning(
             "No trained checkpoint found at %s. Running in DEMO MODE: "
             "the classification head is randomly initialised and outputs "
-            "are not clinically meaningful.", MODEL_WEIGHTS_PATH,
+            "are not clinically meaningful.", target_path,
         )
 
     model.to(device)
